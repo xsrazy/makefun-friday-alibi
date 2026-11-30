@@ -59,6 +59,13 @@ and carries more machine voice; vs 3, two beats beat one gag;
 vs 4, a sharper surprise beats a single charming premise; vs 5,
 a clean first read beats a twist that needs a beat to parse;
 vs 6, a twist beats a shrug.
+
+Revision note (coordinator, after the builder's first draft): the
+draft's gate checked newlines but never rejected other control
+characters, so a stray tab or control byte could have shipped
+inside the line while still looking like one line; validate() now
+rejects any ASCII control character. The winning line itself is
+unchanged: the revision only hardens the gate around it.
 """
 
 import os
@@ -81,6 +88,8 @@ def validate(text: str) -> None:
         raise SystemExit("entry must be a single line")
     if "\u2014" in text:
         raise SystemExit("entry must not contain an em dash")
+    if any(ord(ch) < 32 for ch in text):
+        raise SystemExit("entry must not contain control characters")
     if text != text.strip():
         raise SystemExit("entry must not have leading or trailing whitespace")
 
